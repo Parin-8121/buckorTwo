@@ -1,11 +1,49 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ArrowLeft } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Trash2, Plus, Minus, ShoppingBag, ArrowRight, ArrowLeft, Package, Sparkles, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { toast } from 'sonner';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+
+const BUNDLE_RIBBON_COLORS = ['Red', 'Blue', 'Gold', 'Pink', 'Green', 'Purple', 'Silver', 'White'];
 
 export default function CartPage() {
-  const { items, cartTotal, cartCount, updateQuantity, removeItem, clearCart } = useCart();
+  const { items, cartTotal, cartCount, updateQuantity, removeItem, clearCart, addToCart } = useCart();
+  const navigate = useNavigate();
+  const [showBundleBuilder, setShowBundleBuilder] = useState(false);
+  const [bundleName, setBundleName] = useState('My Custom Bundle');
+  const [bundleRibbon, setBundleRibbon] = useState('Gold');
+
+  const balloonItems = items.filter(i => i.product_type === 'balloon');
+  const canBundle = balloonItems.length >= 2;
+
+  const handleMakeBundle = async () => {
+    const balloonNames = balloonItems.map(i => `${i.product_name} x${i.quantity}`).join(', ');
+    const bundlePrice = balloonItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+    // Remove individual balloons from cart
+    for (const item of balloonItems) {
+      await removeItem(item.id);
+    }
+
+    // Add as a single bundle item
+    await addToCart({
+      id: `custom-bundle-${Date.now()}`,
+      type: 'bundle',
+      name: bundleName || 'My Custom Bundle',
+      price: bundlePrice,
+      quantity: 1,
+      options: {
+        items: balloonNames,
+        ribbonColor: bundleRibbon,
+        balloonCount: balloonItems.reduce((sum, i) => sum + i.quantity, 0),
+      },
+    });
+
+    setShowBundleBuilder(false);
+    toast.success('Custom bundle created from your balloons!');
+  };
 
   if (items.length === 0) {
     return (
@@ -36,6 +74,109 @@ export default function CartPage() {
       </div>
 
       <div className="container mx-auto px-4 max-w-7xl py-8">
+        {/* Bundle Builder Banner */}
+        {canBundle && !showBundleBuilder && (
+          <motion.div
+            className="mb-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-5 flex flex-col sm:flex-row items-center justify-between gap-4"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            data-testid="bundle-suggestion-banner"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-[#1E40AF] flex items-center justify-center shrink-0">
+                <Package size={22} className="text-white" />
+              </div>
+              <div>
+                <h3 className="font-heading font-semibold text-sm text-[#0F172A]">
+                  You have {balloonItems.length} balloon{balloonItems.length > 1 ? 's' : ''} in your cart!
+                </h3>
+                <p className="text-xs text-slate-500">Combine them into a custom bundle with ribbon options.</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowBundleBuilder(true)}
+              className="inline-flex items-center gap-2 bg-[#1E40AF] text-white text-xs font-semibold rounded-full px-5 py-2.5 hover:bg-[#1E3A8A] transition-all hover:-translate-y-0.5 shrink-0"
+              data-testid="make-bundle-btn"
+            >
+              <Sparkles size={14} /> Make a Bundle
+            </button>
+          </motion.div>
+        )}
+
+        {/* Bundle Builder Panel */}
+        <AnimatePresence>
+          {showBundleBuilder && (
+            <motion.div
+              className="mb-6 bg-white rounded-2xl border-2 border-[#1E40AF] p-6"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              data-testid="bundle-builder-panel"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-heading font-bold text-lg text-[#0F172A] flex items-center gap-2">
+                  <Package size={20} className="text-[#1E40AF]" /> Create Custom Bundle
+                </h3>
+                <button onClick={() => setShowBundleBuilder(false)} className="text-slate-400 hover:text-slate-600" data-testid="close-bundle-builder">
+                  <X size={18} />
+                </button>
+              </div>
+
+              <p className="text-xs text-slate-500 mb-4">
+                Combining {balloonItems.length} balloon{balloonItems.length > 1 ? 's' : ''} into one bundle:
+              </p>
+
+              {/* Balloons being bundled */}
+              <div className="space-y-2 mb-4 bg-slate-50 rounded-xl p-3">
+                {balloonItems.map(item => (
+                  <div key={item.id} className="flex justify-between text-xs text-slate-600">
+                    <span>{item.product_name} x{item.quantity}</span>
+                    <span className="font-semibold">${(item.price * item.quantity).toFixed(2)}</span>
+                  </div>
+                ))}
+                <div className="border-t border-slate-200 pt-2 mt-2 flex justify-between text-sm font-semibold text-[#0F172A]">
+                  <span>Bundle Total</span>
+                  <span className="text-[#DC2626]">${balloonItems.reduce((s, i) => s + i.price * i.quantity, 0).toFixed(2)}</span>
+                </div>
+              </div>
+
+              {/* Bundle options */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 block">Bundle Name</label>
+                  <input
+                    type="text"
+                    value={bundleName}
+                    onChange={e => setBundleName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E40AF]"
+                    placeholder="My Custom Bundle"
+                    data-testid="bundle-name-input"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1 block">Ribbon Color</label>
+                  <Select value={bundleRibbon} onValueChange={setBundleRibbon}>
+                    <SelectTrigger className="h-9 text-sm" data-testid="bundle-ribbon-select">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BUNDLE_RIBBON_COLORS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <button
+                onClick={handleMakeBundle}
+                className="w-full flex items-center justify-center gap-2 bg-[#1E40AF] text-white font-semibold rounded-full py-3 text-sm hover:bg-[#1E3A8A] transition-all shadow-md"
+                data-testid="confirm-bundle-btn"
+              >
+                <Sparkles size={16} /> Create Bundle
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Cart Items */}
           <div className="lg:col-span-2 space-y-4" data-testid="cart-items-list">
@@ -48,17 +189,17 @@ export default function CartPage() {
                 transition={{ delay: i * 0.05 }}
                 data-testid={`cart-item-${item.id}`}
               >
-                <div className="w-16 h-16 rounded-xl bg-slate-50 flex items-center justify-center shrink-0">
-                  <ShoppingBag size={24} className="text-slate-300" />
+                <div className={`w-16 h-16 rounded-xl flex items-center justify-center shrink-0 ${item.product_type === 'bundle' ? 'bg-blue-50' : 'bg-slate-50'}`}>
+                  {item.product_type === 'bundle' ? <Package size={24} className="text-[#1E40AF]" /> : <ShoppingBag size={24} className="text-slate-300" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-heading font-semibold text-sm text-[#0F172A] truncate">{item.product_name}</h3>
                   <p className="text-xs text-slate-400 capitalize">{item.product_type}</p>
                   {item.options && (
                     <div className="flex flex-wrap gap-1 mt-1">
-                      {Object.entries(item.options).map(([k, v]) => v && (
+                      {Object.entries(item.options).filter(([, v]) => v !== null && v !== false).map(([k, v]) => (
                         <span key={k} className="text-[10px] bg-slate-50 text-slate-500 px-2 py-0.5 rounded-full">
-                          {k}: {String(v)}
+                          {k}: {typeof v === 'boolean' ? 'Yes' : String(v)}
                         </span>
                       ))}
                     </div>

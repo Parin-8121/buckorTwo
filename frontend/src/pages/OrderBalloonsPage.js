@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { motion } from 'framer-motion';
-import { Search, Filter, ShoppingCart, ChevronLeft, ChevronRight, Wind, Ruler } from 'lucide-react';
+import { Search, Filter, ShoppingCart, ChevronLeft, ChevronRight, Wind, Ruler, Weight, Ribbon } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const HEIGHT_OPTIONS_FLOOR = ['None', '48 inches', '52 inches', '56 inches', '60 inches', '64 inches', '68 inches', '72 inches'];
+const HEIGHT_OPTIONS_TABLE = ['None', '30 inches', '34 inches', '38 inches', '42 inches', '46 inches', '48 inches'];
 
 export default function OrderBalloonsPage() {
   const { addToCart } = useCart();
@@ -18,6 +21,8 @@ export default function OrderBalloonsPage() {
   const [search, setSearch] = useState('');
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [weights, setWeights] = useState([]);
+  const [ribbons, setRibbons] = useState([]);
   const limit = 20;
 
   const fetchBalloons = useCallback(async () => {
@@ -38,6 +43,8 @@ export default function OrderBalloonsPage() {
 
   useEffect(() => {
     axios.get(`${API}/categories`).then(r => setCategories(['All', ...r.data.categories])).catch(() => {});
+    axios.get(`${API}/weights`).then(r => setWeights(r.data)).catch(() => {});
+    axios.get(`${API}/ribbons`).then(r => setRibbons(r.data)).catch(() => {});
   }, []);
 
   useEffect(() => { fetchBalloons(); }, [fetchBalloons]);
@@ -105,7 +112,7 @@ export default function OrderBalloonsPage() {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-testid="balloons-grid">
               {balloons.map((b, i) => (
-                <BalloonCard key={b.id} balloon={b} index={i} onAdd={handleAdd} />
+                <BalloonCard key={b.id} balloon={b} index={i} onAdd={handleAdd} weights={weights} ribbons={ribbons} />
               ))}
             </div>
             {balloons.length === 0 && (
@@ -143,9 +150,17 @@ export default function OrderBalloonsPage() {
   );
 }
 
-function BalloonCard({ balloon, index, onAdd }) {
+function BalloonCard({ balloon, index, onAdd, weights, ribbons }) {
   const [selectedColor, setSelectedColor] = useState(balloon.colors[0]);
   const [helium, setHelium] = useState(true);
+  const [floorHeight, setFloorHeight] = useState('None');
+  const [tableHeight, setTableHeight] = useState('None');
+  const [selectedWeight, setSelectedWeight] = useState('none');
+  const [selectedRibbon, setSelectedRibbon] = useState('none');
+
+  const weightObj = weights.find(w => w.id === selectedWeight);
+  const ribbonObj = ribbons.find(r => r.id === selectedRibbon);
+  const extras = (weightObj ? weightObj.price : 0) + (ribbonObj ? ribbonObj.price : 0);
 
   return (
     <motion.div
@@ -171,20 +186,81 @@ function BalloonCard({ balloon, index, onAdd }) {
         </div>
         <p className="text-xs text-slate-400 mb-3">{balloon.size}</p>
 
-        {/* Height info */}
-        <div className="flex gap-3 text-[10px] text-slate-500 mb-3">
-          <span className="flex items-center gap-1"><Ruler size={10} /> Floor: {balloon.height_floor_weight}</span>
-          <span className="flex items-center gap-1"><Ruler size={10} /> Table: {balloon.height_table_weight}</span>
-        </div>
-
         {/* Color select */}
-        <div className="mb-3">
+        <div className="mb-2">
+          <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1 block">Color</label>
           <Select value={selectedColor} onValueChange={setSelectedColor}>
             <SelectTrigger className="h-8 text-xs" data-testid={`color-select-${balloon.id}`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {balloon.colors.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Height dropdowns (optional) */}
+        <div className="grid grid-cols-2 gap-2 mb-2">
+          <div>
+            <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <Ruler size={8} /> Floor Height
+            </label>
+            <Select value={floorHeight} onValueChange={setFloorHeight}>
+              <SelectTrigger className="h-7 text-[10px]" data-testid={`floor-height-${balloon.id}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {HEIGHT_OPTIONS_FLOOR.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <Ruler size={8} /> Table Height
+            </label>
+            <Select value={tableHeight} onValueChange={setTableHeight}>
+              <SelectTrigger className="h-7 text-[10px]" data-testid={`table-height-${balloon.id}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {HEIGHT_OPTIONS_TABLE.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Weight select */}
+        <div className="mb-2">
+          <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+            <Weight size={8} /> Weight
+          </label>
+          <Select value={selectedWeight} onValueChange={setSelectedWeight}>
+            <SelectTrigger className="h-8 text-xs" data-testid={`weight-select-${balloon.id}`}>
+              <SelectValue placeholder="No weight" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No weight</SelectItem>
+              {weights.map(w => (
+                <SelectItem key={w.id} value={w.id}>{w.name} (+${w.price.toFixed(2)})</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Ribbon select */}
+        <div className="mb-2">
+          <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+            <Ribbon size={8} /> Ribbon
+          </label>
+          <Select value={selectedRibbon} onValueChange={setSelectedRibbon}>
+            <SelectTrigger className="h-8 text-xs" data-testid={`ribbon-select-${balloon.id}`}>
+              <SelectValue placeholder="No ribbon" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No ribbon</SelectItem>
+              {ribbons.map(r => (
+                <SelectItem key={r.id} value={r.id}>{r.name} (+${r.price.toFixed(2)})</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -204,8 +280,22 @@ function BalloonCard({ balloon, index, onAdd }) {
           </button>
         </div>
 
+        {/* Extras price indicator */}
+        {extras > 0 && (
+          <div className="text-[10px] text-slate-500 mb-2 text-right">
+            Extras: +${extras.toFixed(2)} | <span className="font-semibold text-[#0F172A]">Total: ${(balloon.price + extras).toFixed(2)}</span>
+          </div>
+        )}
+
         <button
-          onClick={() => onAdd(balloon, { color: selectedColor, helium })}
+          onClick={() => onAdd(balloon, {
+            color: selectedColor,
+            helium,
+            floorHeight: floorHeight !== 'None' ? floorHeight : null,
+            tableHeight: tableHeight !== 'None' ? tableHeight : null,
+            weight: weightObj ? weightObj.name : null,
+            ribbon: ribbonObj ? ribbonObj.name : null,
+          })}
           className="w-full flex items-center justify-center gap-2 bg-[#DC2626] text-white text-xs font-semibold rounded-full py-2.5 hover:bg-[#B91C1C] transition-all hover:-translate-y-0.5 shadow-md"
           data-testid={`add-to-cart-${balloon.id}`}
         >
