@@ -1,0 +1,174 @@
+{
+  "project_name": "Buck or Two Plus Caledonia",
+  "theme_strategy": "light_mode_only",
+  "emotional_tone": "Celebratory, Trustworthy, Vibrant, Local, Family-Friendly",
+  "design_archetype": "Vibrant Play",
+  "typography": {
+    "font_family_heading": "Outfit, sans-serif",
+    "font_family_body": "DM Sans, sans-serif",
+    "import_instruction": "Import fonts from Google Fonts in index.css: @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;700&family=Outfit:wght@400;600;800&display=swap');",
+    "usage": {
+      "h1": "font-heading font-extrabold text-5xl md:text-7xl tracking-tight text-slate-900 leading-tight",
+      "h2": "font-heading font-bold text-3xl md:text-5xl tracking-tight text-slate-800",
+      "h3": "font-heading font-semibold text-2xl md:text-3xl text-slate-800",
+      "body": "font-body text-base md:text-lg text-slate-600 leading-relaxed",
+      "caption": "font-body text-sm font-medium tracking-wide text-slate-500 uppercase",
+      "price": "font-heading font-bold text-xl text-primary"
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": "#DC2626",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#1E40AF",
+      "secondary_foreground": "#FFFFFF",
+      "accent": "#EFF6FF",
+      "accent_foreground": "#1E3A8A",
+      "background": "#FFFFFF",
+      "surface": "#F8FAFC",
+      "surface_hover": "#F1F5F9",
+      "text_main": "#0F172A",
+      "text_muted": "#64748B",
+      "border": "#E2E8F0",
+      "success": "#16A34A",
+      "warning": "#F59E0B"
+    },
+    "utility_classes": {
+      "bg_primary": "bg-[#DC2626]",
+      "text_primary": "text-[#DC2626]",
+      "bg_secondary": "bg-[#1E40AF]",
+      "text_secondary": "text-[#1E40AF]",
+      "bg_surface": "bg-slate-50"
+    }
+  },
+  "visual_enhancers": {
+    "radius": {
+      "default": "rounded-xl",
+      "button": "rounded-full",
+      "card": "rounded-2xl",
+      "input": "rounded-lg"
+    },
+    "shadows": {
+      "card": "shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.08)]",
+      "floating": "shadow-[0_20px_40px_rgba(30,64,175,0.1)]",
+      "button": "shadow-[0_4px_14px_0_rgba(220,38,38,0.39)] hover:shadow-[0_6px_20px_rgba(220,38,38,0.23)]"
+    },
+    "borders": {
+      "subtle": "border border-slate-100",
+      "interactive": "border border-slate-200 hover:border-blue-200"
+    }
+  },
+  "components": {
+    "Button": {
+      "base": "inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+      "variants": {
+        "default": "bg-[#DC2626] text-white hover:bg-[#B91C1C] hover:-translate-y-0.5 shadow-md rounded-full px-8 py-3",
+        "secondary": "bg-[#1E40AF] text-white hover:bg-[#1E3A8A] hover:-translate-y-0.5 shadow-md rounded-full px-8 py-3",
+        "outline": "border-2 border-[#1E40AF] text-[#1E40AF] bg-transparent hover:bg-blue-50 rounded-full px-8 py-3",
+        "ghost": "text-slate-600 hover:text-[#DC2626] hover:bg-red-50 rounded-lg px-4"
+      }
+    },
+    "Card": {
+      "wrapper": "bg-white rounded-2xl border border-slate-100 overflow-hidden transition-all duration-300 group hover:shadow-xl hover:-translate-y-1",
+      "header": "p-6 pb-3",
+      "content": "p-6 pt-0",
+      "footer": "p-6 pt-0 flex items-center justify-between"
+    },
+    "Badge": {
+      "sale": "bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "new": "bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
+      "neutral": "bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-medium"
+    }
+  },
+  "layout": {
+    "container": "container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl",
+    "section_spacing": "py-16 md:py-24",
+    "grid_catalog": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8",
+    "grid_bento": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[200px]"
+  },
+  "motion": {
+    "library": "framer-motion",
+    "variants": {
+      "fadeInUp": {
+        "initial": { "opacity": 0, "y": 20 },
+        "animate": { "opacity": 1, "y": 0 },
+        "transition": { "duration": 0.5, "ease": "easeOut" }
+      },
+      "staggerContainer": {
+        "animate": { "transition": { "staggerChildren": 0.1 } }
+      },
+      "float": {
+        "animate": { "y": [0, -15, 0] },
+        "transition": { "duration": 4, "repeat": "Infinity", "ease": "easeInOut" }
+      },
+      "hoverScale": {
+        "whileHover": { "scale": 1.03 }
+      }
+    }
+  },
+  "image_urls": {
+    "hero_balloons": [
+      {
+        "url": "https://images.unsplash.com/photo-1530104091755-015d31dfa0b9?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Colorful helium balloons bunch",
+        "category": "hero"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1562618411-c8b04af7b21a?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Floating party balloons",
+        "category": "hero"
+      }
+    ],
+    "bundles": [
+      {
+        "url": "https://images.unsplash.com/photo-1763828901690-fa102646bbf3?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Birthday celebration bundle",
+        "category": "bundle"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1758870041148-31d28fdf34d9?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Number balloons celebration",
+        "category": "bundle"
+      }
+    ],
+    "store_interior": [
+      {
+        "url": "https://images.unsplash.com/photo-1644358723725-cc4e7b98de4a?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Store candy shelves",
+        "category": "store"
+      }
+    ],
+    "ribbons": [
+      {
+        "url": "https://images.unsplash.com/photo-1535551393484-1a1907f51759?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Colorful ribbons",
+        "category": "accessory"
+      }
+    ]
+  },
+  "accessibility": {
+    "contrast_check": "Ensure Red (#DC2626) text is only used on White backgrounds. Do not use white text on yellow or light blue.",
+    "focus_states": "All interactive elements must have visible focus rings: focus:ring-2 focus:ring-blue-600 focus:ring-offset-2",
+    "aria_labels": "Required for all icon-only buttons (like cart icon, search icon)."
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Update tailwind.config.js to include the custom colors (primary: #DC2626, secondary: #1E40AF) and font families (Outfit, DM Sans).",
+    "2. THEME: Force light mode in index.css. Do not allow system preference to switch to dark mode.",
+    "3. HEADER: Create a sticky header with a 'floating' shadow effect on scroll. Use the Royal Blue for the nav links and Red for the 'Order Now' button.",
+    "4. HERO SECTION: Implement a 'floating balloons' animation using framer-motion. The balloons should gently bob up and down.",
+    "5. CATALOG: Display products in a clean grid. Use the 'Card' component style defined above. Price should be bold and red.",
+    "6. BUNDLES: Use a 'Bento Grid' layout for the bundles section to make it look like a party collage.",
+    "7. FORMS: Use shadcn Form components but style the inputs with 'rounded-lg' and 'focus:ring-blue-500'.",
+    "8. MAP: Embed the Google Maps iframe in a container with 'rounded-2xl' and 'overflow-hidden' to match the design language.",
+    "9. MOBILE: Ensure the mobile menu is easily accessible (hamburger menu) and the cart icon is always visible.",
+    "10. TESTING: Add data-testid to all interactive elements."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Do not use generic gradients.",
+    "Use pill-shaped buttons for a modern, friendly feel.",
+    "Ensure all text has sufficient contrast.",
+    "Use framer-motion for smooth entrance animations (staggered list items).",
+    "Keep the background white and clean to let the colorful balloons pop.",
+    "Use 'sonner' for toast notifications."
+  ]
+}
