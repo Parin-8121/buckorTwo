@@ -32,7 +32,7 @@ export function CartProvider({ children }) {
   const addToCart = async (product) => {
     setLoading(true);
     try {
-      await axios.post(`${API}/cart`, {
+      const res = await axios.post(`${API}/cart`, {
         session_id: sessionId,
         product_id: product.id,
         product_type: product.type || 'balloon',
@@ -41,6 +41,14 @@ export function CartProvider({ children }) {
         price: product.price,
         options: product.options || null,
       });
+      // Optimistic: immediately add to local state while also refreshing
+      if (res.data) {
+        setItems(prev => {
+          const exists = prev.find(i => i.id === res.data.id);
+          if (exists) return prev.map(i => i.id === res.data.id ? res.data : i);
+          return [...prev, res.data];
+        });
+      }
       await fetchCart();
     } catch (e) {
       console.error('Failed to add to cart', e);
@@ -62,11 +70,13 @@ export function CartProvider({ children }) {
   };
 
   const removeItem = async (itemId) => {
+    // Optimistic removal
+    setItems(prev => prev.filter(i => i.id !== itemId));
     try {
       await axios.delete(`${API}/cart/${itemId}`);
-      await fetchCart();
     } catch (e) {
       console.error('Failed to remove item', e);
+      await fetchCart(); // Re-sync on error
     }
   };
 
