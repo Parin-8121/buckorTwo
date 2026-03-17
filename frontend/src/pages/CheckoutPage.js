@@ -93,11 +93,12 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="bg-white min-h-screen" data-testid="checkout-page">
-      <div className="bg-gradient-to-r from-blue-50 to-red-50 py-10 md:py-14">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#0F172A] mb-2">Checkout</h1>
-          <p className="text-base text-slate-500">Complete your order details below</p>
+    <div className="bg-slate-50 min-h-screen" data-testid="checkout-page">
+      <div className="relative overflow-hidden bg-[#0F172A]">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-[#1E40AF]/20 rounded-full blur-[80px]" />
+        <div className="container mx-auto px-4 max-w-7xl py-10 md:py-14 relative z-10">
+          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-white mb-2">Checkout</h1>
+          <p className="text-slate-300 text-base">Complete your order details below</p>
         </div>
       </div>
 

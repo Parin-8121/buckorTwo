@@ -232,7 +232,7 @@ async def seed_data():
             ribbons.append({
                 "id": str(uuid.uuid4()),
                 "name": f"Ribbon {i}",
-                "price": round(0.99 + (i % 4) * 0.5, 2),
+                "price": 0.0,
                 "image_url": "https://images.unsplash.com/photo-1535551393484-1a1907f51759?w=200&h=200&fit=crop",
             })
         await db.ribbons.insert_many(ribbons)
@@ -501,6 +501,13 @@ async def upload_gallery_image(file: UploadFile = File(...), title: str = "Untit
     }
     await db.gallery_images.insert_one(doc)
     return {k: v for k, v in doc.items() if k != "_id"}
+
+@api_router.delete("/gallery/{image_id}")
+async def delete_gallery_image(image_id: str):
+    result = await db.gallery_images.delete_one({"id": image_id})
+    if result.deleted_count == 0:
+        raise HTTPException(404, "Image not found")
+    return {"message": "Image deleted"}
 
 # ─── Contact Endpoints ───
 

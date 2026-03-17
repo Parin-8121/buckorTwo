@@ -18,11 +18,22 @@ const PRODUCTS = [
 
 export default function StoreProductsPage() {
   return (
-    <div className="bg-white min-h-screen" data-testid="store-products-page">
-      <div className="bg-gradient-to-r from-blue-50 to-red-50 py-10 md:py-14">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#0F172A] mb-3">Store Products</h1>
-          <p className="text-base text-slate-500 max-w-xl">More than just balloons! Visit Buck or Two Plus Caledonia for these amazing in-store products.</p>
+    <div className="bg-slate-50 min-h-screen" data-testid="store-products-page">
+      <div className="relative overflow-hidden bg-[#0F172A]">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#1E40AF]/20 rounded-full blur-[80px]" />
+        <div className="container mx-auto px-4 max-w-7xl py-12 md:py-16 relative z-10">
+          <motion.h1
+            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white mb-3"
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+          >
+            Store Products
+          </motion.h1>
+          <motion.p
+            className="text-slate-300 text-base md:text-lg max-w-xl"
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+          >
+            More than just balloons! Visit us in Caledonia for these amazing in-store products.
+          </motion.p>
         </div>
       </div>
 

@@ -65,11 +65,12 @@ export default function CartPage() {
   }
 
   return (
-    <div className="bg-white min-h-screen" data-testid="cart-page">
-      <div className="bg-gradient-to-r from-blue-50 to-red-50 py-10 md:py-14">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#0F172A] mb-2">Your Cart</h1>
-          <p className="text-base text-slate-500">{cartCount} item{cartCount !== 1 ? 's' : ''} in your cart</p>
+    <div className="bg-slate-50 min-h-screen" data-testid="cart-page">
+      <div className="relative overflow-hidden bg-[#0F172A]">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-[#DC2626]/20 rounded-full blur-[80px]" />
+        <div className="container mx-auto px-4 max-w-7xl py-10 md:py-14 relative z-10">
+          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-white mb-2">Your Cart</h1>
+          <p className="text-slate-300 text-base">{cartCount} item{cartCount !== 1 ? 's' : ''} in your cart</p>
         </div>
       </div>
 
@@ -197,9 +198,9 @@ export default function CartPage() {
                   <p className="text-xs text-slate-400 capitalize">{item.product_type}</p>
                   {item.options && (
                     <div className="flex flex-wrap gap-1 mt-1">
-                      {Object.entries(item.options).filter(([, v]) => v !== null && v !== false).map(([k, v]) => (
+                      {Object.entries(item.options).filter(([k, v]) => v !== null && v !== false && k !== 'helium').map(([k, v]) => (
                         <span key={k} className="text-[10px] bg-slate-50 text-slate-500 px-2 py-0.5 rounded-full">
-                          {k}: {typeof v === 'boolean' ? 'Yes' : String(v)}
+                          {k === 'height' ? (v === 'floor' ? 'Floor height' : 'Table height') : `${k}: ${String(v)}`}
                         </span>
                       ))}
                     </div>

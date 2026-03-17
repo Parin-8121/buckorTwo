@@ -349,6 +349,61 @@ class BalloonStoreAPITester:
                            all_present,
                            f"Categories: {categories}")
 
+    def test_gallery_endpoints(self):
+        """Test gallery endpoints including new DELETE endpoint"""
+        print("🖼️ Testing Gallery Endpoints")
+        
+        # Test get gallery 
+        success, gallery_data = self.run_test(
+            "GET /api/gallery",
+            "GET",
+            "gallery",
+            200
+        )
+        
+        if success:
+            self.log_result("Gallery data validation", 
+                           isinstance(gallery_data, list),
+                           f"Found {len(gallery_data)} gallery images")
+            
+            # Test gallery with category filter
+            self.run_test(
+                "GET /api/gallery (with category filter)",
+                "GET",
+                "gallery",
+                200,
+                params={"category": "Birthday"}
+            )
+            
+            # Test delete endpoint with non-existent ID (should return 404)
+            fake_id = str(uuid.uuid4())
+            self.run_test(
+                f"DELETE /api/gallery/{fake_id} (non-existent)",
+                "DELETE",
+                f"gallery/{fake_id}",
+                404
+            )
+    
+    def test_ribbons_pricing(self):
+        """Test ribbons have price 0 (free ribbons feature)"""
+        print("🎀 Testing Free Ribbons Pricing")
+        
+        success, data = self.run_test(
+            "GET /api/ribbons (check free pricing)",
+            "GET",
+            "ribbons",
+            200
+        )
+        
+        if success:
+            all_free = all(ribbon.get('price', -1) == 0.0 for ribbon in data)
+            prices = [ribbon.get('price', 'N/A') for ribbon in data[:5]]  # Show first 5 prices
+            self.log_result(
+                "Ribbons are free validation",
+                all_free,
+                f"All ribbon prices are $0.00: {all_free}, Sample prices: {prices}"
+            )
+
     def test_checkout_session_endpoint(self):
         """Test checkout session creation"""
         print("💳 Testing Checkout/Stripe Integration")
@@ -439,10 +494,12 @@ def main():
     tester.test_bundles_endpoint()
     tester.test_weights_endpoint() 
     tester.test_ribbons_endpoint()
+    tester.test_ribbons_pricing()
     tester.test_cart_operations()
     tester.test_orders_endpoint()
     tester.test_contact_endpoint()
     tester.test_categories_endpoint()
+    tester.test_gallery_endpoints()
     tester.test_checkout_session_endpoint()
     
     # Print final summary

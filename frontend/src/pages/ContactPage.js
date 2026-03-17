@@ -40,11 +40,22 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-white min-h-screen" data-testid="contact-page">
-      <div className="bg-gradient-to-r from-blue-50 to-red-50 py-10 md:py-14">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-[#0F172A] mb-3">Contact & Store Info</h1>
-          <p className="text-base text-slate-500 max-w-xl">Find us in Caledonia or send us a message. We'd love to hear from you!</p>
+    <div className="bg-slate-50 min-h-screen" data-testid="contact-page">
+      <div className="relative overflow-hidden bg-[#1E40AF]">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-[#DC2626]/20 rounded-full blur-[80px]" />
+        <div className="container mx-auto px-4 max-w-7xl py-12 md:py-16 relative z-10">
+          <motion.h1
+            className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white mb-3"
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+          >
+            Contact & Store Info
+          </motion.h1>
+          <motion.p
+            className="text-blue-100 text-base md:text-lg max-w-xl"
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+          >
+            Find us in Caledonia or send us a message. We'd love to hear from you!
+          </motion.p>
         </div>
       </div>
 
